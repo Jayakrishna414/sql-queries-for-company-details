@@ -1,0 +1,303 @@
+create database employee_details
+CREATE TABLE departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(100),
+    location VARCHAR(100)
+);
+
+CREATE TABLE employees (
+    employee_id INT PRIMARY KEY,
+    employee_name VARCHAR(100),
+    email VARCHAR(100),
+    hire_date DATE,
+    job_role VARCHAR(100),
+    department_id INT,
+    manager_id INT,
+    FOREIGN KEY (department_id) REFERENCES departments(department_id),
+    FOREIGN KEY (manager_id) REFERENCES employees(employee_id)
+);
+
+CREATE TABLE projects (
+    project_id INT PRIMARY KEY,
+    project_name VARCHAR(100),
+    start_date DATE,
+    end_date DATE,
+    budget DECIMAL(12,2)
+);
+
+CREATE TABLE employee_projects (
+    emp_project_id INT PRIMARY KEY,
+    employee_id INT,
+    project_id INT,
+    hours_worked INT,
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id),
+    FOREIGN KEY (project_id) REFERENCES projects(project_id)
+);
+
+CREATE TABLE salaries (
+    salary_id INT PRIMARY KEY,
+    employee_id INT,
+    salary_amount DECIMAL(10,2),
+    bonus DECIMAL(10,2),
+    salary_date DATE,
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
+);
+
+INSERT INTO departments VALUES
+(1, 'HR', 'Hyderabad'),
+(2, 'IT', 'Bangalore'),
+(3, 'Finance', 'Mumbai'),
+(4, 'Marketing', 'Delhi');
+
+INSERT INTO employees VALUES
+(101, 'Rahul', 'rahul@gmail.com', '2021-01-15', 'HR Manager', 1, NULL),
+(102, 'Sneha', 'sneha@gmail.com', '2022-03-10', 'HR Executive', 1, 101),
+(103, 'Amit', 'amit@gmail.com', '2020-07-20', 'IT Manager', 2, NULL),
+(104, 'Priya', 'priya@gmail.com', '2023-02-01', 'Software Engineer', 2, 103),
+(105, 'Karan', 'karan@gmail.com', '2022-11-11', 'Accountant', 3, NULL),
+(106, 'Anjali', 'anjali@gmail.com', '2023-06-05', 'Marketing Executive', 4, NULL);
+
+INSERT INTO projects VALUES
+(201, 'ERP System', '2023-01-01', '2023-12-31', 500000),
+(202, 'Website Redesign', '2023-03-01', '2023-09-30', 200000),
+(203, 'Digital Campaign', '2023-05-01', '2023-08-31', 150000);
+
+INSERT INTO salaries VALUES
+(1, 101, 70000, 5000, '2024-01-01'),
+(2, 102, 40000, 2000, '2024-01-01'),
+(3, 103, 90000, 8000, '2024-01-01'),
+(4, 104, 60000, 3000, '2024-01-01'),
+(5, 105, 50000, 2500, '2024-01-01'),
+(6, 106, 45000, 1500, '2024-01-01');
+
+INSERT INTO employee_projects VALUES
+(1, 103, 201, 120),
+(2, 104, 201, 200),
+(3, 104, 202, 150),
+(4, 106, 203, 100);
+
+SELECT * FROM departments
+SELECT * FROM EMPLOYEE_PROJECTS
+SELECT * FROM EMPLOYEES
+SELECT * FROM PROJECTS
+SELECT * FROM SALARIES
+
+--EMPLOYEES AND THEIR DEPARTMENTS
+SELECT E.EMPLOYEE_NAME,D.DEPARTMENT_NAME
+FROM DEPARTMENTS D
+JOIN EMPLOYEES E ON E.DEPARTMENT_ID=D.DEPARTMENT_ID
+
+--EMPLOYEE WITH LOCATIONS
+SELECT E.EMPLOYEE_NAME,D.LOCATION 
+FROM DEPARTMENTS D
+JOIN EMPLOYEES E ON E.DEPARTMENT_ID=D.DEPARTMENT_ID
+
+--EMPLOYEES PROJECT NOT ASSIGNED
+SELECT E.EMPLOYEE_ID,E.EMPLOYEE_NAME,EP.PROJECT_ID
+FROM EMPLOYEES E
+LEFT JOIN EMPLOYEE_PROJECTS EP ON E.EMPLOYEE_ID=EP.EMPLOYEE_ID
+WHERE EP.PROJECT_ID IS NULL
+
+--EMP NAMES AND MANAGERS
+SELECT A.EMPLOYEE_NAME AS EMPLOYEES , B.EMPLOYEE_NAME AS MANAGER
+FROM EMPLOYEES A
+LEFT JOIN EMPLOYEES B ON A.MANAGER_ID=B.EMPLOYEE_ID
+
+--COUNT OF EMPLOYEES IN EACH DEPARTMENT
+SELECT D.DEPARTMENT_NAME,COUNT(E.EMPLOYEE_ID)
+FROM DEPARTMENTS D
+JOIN EMPLOYEES E ON E.DEPARTMENT_ID=D.DEPARTMENT_ID
+GROUP BY DEPARTMENT_NAME
+
+--TOTAL HOURS WORKED BY EMPLOYEES
+SELECT SUM(HOURS_WORKED),EMPLOYEE_ID
+FROM EMPLOYEE_PROJECTS
+GROUP BY EMPLOYEE_ID
+limit 1
+
+--TOTAL SALARY
+SELECT E.EMPLOYEE_ID,E.EMPLOYEE_NAME,S.SALARY_AMOUNT + S.BONUS AS TOTAL_SALARY
+FROM EMPLOYEES E
+INNER JOIN SALARIES S ON S.EMPLOYEE_ID=E.EMPLOYEE_ID
+
+--HIGHETS PAID
+SELECT D.DEPARTMENT_NAME,E.EMPLOYEE_NAME,MAX(S.SALARY_AMOUNT + S.BONUS) AS TOTAL_SALARY
+FROM EMPLOYEES E
+JOIN SALARIES S ON S.EMPLOYEE_ID=E.EMPLOYEE_ID
+JOIN DEPARTMENTS D ON D.DEPARTMENT_ID=E.DEPARTMENT_ID
+GROUP BY S.EMPLOYEE_ID
+limit 1
+
+--EMPLOYEES HIRED AFTER 2022
+SELECT DEPARTMENT_ID,EMPLOYEE_NAME
+FROM EMPLOYEES
+WHERE HIRE_DATE>'2022-01-01'
+
+--MAX PROJECT BUDGET
+SELECT MAX(BUDGET),PROJECT_NAME
+FROM PROJECTS
+GROUP BY PROJECT_NAME
+LIMIT 1
+
+--no bonus
+select * 
+from salaries
+where bonus is null
+
+--2nd highest salary
+SELECT D.DEPARTMENT_NAME,E.EMPLOYEE_NAME,MAX(S.SALARY_AMOUNT + S.BONUS) AS TOTAL_SALARY
+FROM EMPLOYEES E
+JOIN SALARIES S ON S.EMPLOYEE_ID=E.EMPLOYEE_ID
+JOIN DEPARTMENTS D ON D.DEPARTMENT_ID=E.DEPARTMENT_ID
+GROUP BY S.EMPLOYEE_ID
+limit 1 offset 1
+
+--AVERAGE SALARY
+SELECT D.DEPARTMENT_NAME,avg(S.SALARY_AMOUNT + S.BONUS) AS average_SALARY
+FROM EMPLOYEES E
+JOIN SALARIES S ON S.EMPLOYEE_ID=E.EMPLOYEE_ID
+JOIN DEPARTMENTS D ON D.DEPARTMENT_ID=E.DEPARTMENT_ID
+GROUP BY d.dePartment_name
+ORDER BY AVERAGE_SALARY DESC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
